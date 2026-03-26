@@ -1,0 +1,256 @@
+<mvc:View
+    controllerName="shopping.app.controller.App"
+    displayBlock="true"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:layout="sap.ui.layout">
+    <App id="appNav">
+        <Page id="catalogPage" title="Dress Booking Shop">
+            <content>
+                <VBox class="appShell">
+                    <HBox wrap="Wrap" justifyContent="SpaceBetween" class="heroSection">
+                        <VBox class="heroCopy">
+                            <Title text="Book Your Favorite Shirts and Pants" level="H1" />
+                            <Text text="Choose your style, select the size, add quantity, and confirm your booking in one place." />
+                            <HBox class="heroStats" wrap="Wrap">
+                                <ObjectStatus text="{= ${cart>/itemCount} + ' item(s) in cart' }" state="Success" />
+                                <ObjectStatus text="{path: 'cart>/totalAmount', formatter: '.formatCurrency'}" state="Information" />
+                            </HBox>
+                        </VBox>
+                        <VBox class="heroCard">
+                            <Title text="Why customers like this shop" level="H3" />
+                            <Text text="Ready-made booking flow for formal and casual wear." />
+                            <Text text="Quick cart summary before placing the order." />
+                            <Text text="Mobile-friendly SAP UI5 layout." />
+                        </VBox>
+                    </HBox>
+
+                    <Title text="Available Dresses" level="H2" class="sectionTitle" />
+                    <Panel class="filterPanel">
+                        <content>
+                            <HBox wrap="Wrap" alignItems="Center" class="filterBar">
+                                <SearchField
+                                    value="{ui>/search}"
+                                    liveChange=".onSearchProducts"
+                                    search=".onSearchProducts"
+                                    width="18rem"
+                                    placeholder="Search dress, material, or category"
+                                />
+                                <SegmentedButton selectedKey="{ui>/selectedCategory}" selectionChange=".onCategorySelect">
+                                    <items>
+                                        <SegmentedButtonItem key="All" text="All" />
+                                        <SegmentedButtonItem key="Shirt" text="Shirts" />
+                                        <SegmentedButtonItem key="Pant" text="Pants" />
+                                    </items>
+                                </SegmentedButton>
+                                <Select selectedKey="{ui>/sortBy}" change=".onSortChange" width="14rem">
+                                    <items>
+                                        <core:Item key="nameAsc" text="Sort: Name" />
+                                        <core:Item key="priceAsc" text="Price: Low to High" />
+                                        <core:Item key="priceDesc" text="Price: High to Low" />
+                                        <core:Item key="ratingDesc" text="Top Rated" />
+                                    </items>
+                                </Select>
+                            </HBox>
+                        </content>
+                    </Panel>
+
+                    <FlexBox id="catalogGrid" wrap="Wrap" renderType="Div" class="catalogGrid" items="{products>/products}">
+                        <items>
+                            <VBox class="productCard">
+                                <ObjectStatus text="{products>badge}" state="Information" class="productBadge" />
+                                <Avatar
+                                    displaySize="L"
+                                    displayShape="Square"
+                                    backgroundColor="Accent6"
+                                    src="{products>image}"
+                                    class="productAvatar"
+                                />
+                                <Title text="{products>name}" level="H4" />
+                                <ObjectIdentifier title="{products>category}" text="{products>id}" />
+                                <Text text="{products>description}" class="productDescription" />
+                                <HBox wrap="Wrap" class="productMeta">
+                                    <ObjectStatus text="{= 'Material: ' + ${products>material} }" state="None" />
+                                    <ObjectStatus text="{= 'Rating: ' + ${products>rating} }" state="Success" />
+                                </HBox>
+                                <ObjectStatus
+                                    text="{= ${products>stock} + ' in stock' }"
+                                    state="{path: 'products>stock', formatter: '.formatStockState'}"
+                                />
+                                <Title text="{path: 'products>price', formatter: '.formatCurrency'}" level="H5" />
+                                <ComboBox
+                                    width="100%"
+                                    placeholder="Select Size"
+                                    selectedKey=""
+                                    items="{path: 'products>sizes', templateShareable: false}">
+                                    <items>
+                                        <core:Item key="{products>key}" text="{products>text}" />
+                                    </items>
+                                </ComboBox>
+                                <StepInput
+                                    value="1"
+                                    min="1"
+                                    max="10"
+                                    width="100%"
+                                />
+                                <Button text="Add to Cart" type="Transparent" press=".onAddToCart" />
+                                <Button text="Book Now" type="Emphasized" press=".onBookNow" />
+                            </VBox>
+                        </items>
+                    </FlexBox>
+
+                    <layout:Grid defaultSpan="XL6 L6 M12 S12" class="summaryGrid">
+                        <Panel headerText="Quick Cart" class="contentPanel">
+                            <content>
+                                <List items="{cart>/items}" noDataText="Your cart is empty. Add shirts or pants to continue.">
+                                    <items>
+                                        <StandardListItem
+                                            title="{cart>name}"
+                                            description="{= 'Size: ' + ${cart>size} + ' | Qty: ' + ${cart>quantity} }"
+                                            info="{path: 'cart>amount', formatter: '.formatCurrency'}"
+                                        />
+                                    </items>
+                                </List>
+                                <Toolbar>
+                                    <ToolbarSpacer />
+                                    <Title text="{parts: [{value: 'Final'}, {path: 'cart>/finalAmount'}], formatter: '.formatAmountLine'}" level="H4" />
+                                </Toolbar>
+                                <Button
+                                    text="Proceed To Booking"
+                                    type="Emphasized"
+                                    press=".onGoToBookingPage"
+                                    enabled="{= ${cart>/itemCount} > 0 }"
+                                />
+                            </content>
+                        </Panel>
+
+                        <Panel headerText="Shopping Help" class="contentPanel">
+                            <content>
+                                <VBox class="formArea">
+                                    <Text text="1. Choose your shirt or pant." />
+                                    <Text text="2. Select the size and quantity." />
+                                    <Text text="3. Click Book Now to go to the next page." />
+                                    <Text text="4. Complete address and payment details on the booking page." />
+                                </VBox>
+                            </content>
+                        </Panel>
+                    </layout:Grid>
+
+                    <Panel headerText="Recent Bookings" class="contentPanel">
+                        <content>
+                            <List items="{booking>/history}" noDataText="No bookings placed yet.">
+                                <items>
+                                    <ObjectListItem
+                                        title="{booking>bookingId}"
+                                        number="{path: 'booking>total', formatter: '.formatCurrency'}">
+                                        <firstStatus>
+                                            <ObjectStatus text="{booking>customerName}" state="Success" />
+                                        </firstStatus>
+                                        <attributes>
+                                            <ObjectAttribute text="{booking>itemSummary}" />
+                                            <ObjectAttribute text="{booking>deliveryDate}" />
+                                            <ObjectAttribute text="{booking>paymentMethod}" />
+                                        </attributes>
+                                    </ObjectListItem>
+                                </items>
+                            </List>
+                        </content>
+                    </Panel>
+                </VBox>
+            </content>
+        </Page>
+        <Page
+            id="bookingPage"
+            title="Booking Details"
+            showNavButton="true"
+            navButtonPress=".onBackToCatalog">
+            <content>
+                <VBox class="appShell">
+                    <layout:Grid defaultSpan="XL6 L6 M12 S12" class="summaryGrid">
+                        <Panel headerText="Cart Summary" class="contentPanel">
+                            <content>
+                                <List items="{cart>/items}" noDataText="Your cart is empty. Go back and add shirts or pants.">
+                                    <items>
+                                        <CustomListItem>
+                                            <HBox justifyContent="SpaceBetween" alignItems="Center" width="100%" wrap="Wrap">
+                                                <VBox>
+                                                    <Title text="{cart>name}" level="H5" />
+                                                    <Text text="{= 'Size: ' + ${cart>size} + ' | Qty: ' + ${cart>quantity} }" />
+                                                    <Text text="{path: 'cart>amount', formatter: '.formatCurrency'}" />
+                                                </VBox>
+                                                <HBox alignItems="Center" class="cartActions">
+                                                    <StepInput
+                                                        value="{cart>quantity}"
+                                                        min="1"
+                                                        max="10"
+                                                        step="1"
+                                                        width="8rem"
+                                                        change=".onCartQuantityChange"
+                                                    />
+                                                    <Button text="Remove" type="Transparent" press=".onRemoveCartItem" />
+                                                </HBox>
+                                            </HBox>
+                                        </CustomListItem>
+                                    </items>
+                                </List>
+                                <HBox wrap="Wrap" alignItems="Center" class="promoBar">
+                                    <Input value="{ui>/promoInput}" placeholder="Promo code" width="10rem" />
+                                    <Button text="Apply Promo" press=".onApplyPromo" />
+                                    <Button text="Clear Cart" type="Transparent" press=".onClearCart" />
+                                </HBox>
+                                <Toolbar>
+                                    <VBox class="cartTotals">
+                                        <Text text="{parts: [{value: 'Subtotal'}, {path: 'cart>/totalAmount'}], formatter: '.formatAmountLine'}" />
+                                        <Text text="{parts: [{value: 'Discount'}, {path: 'cart>/discount'}], formatter: '.formatAmountLine'}" />
+                                        <Title text="{parts: [{value: 'Final'}, {path: 'cart>/finalAmount'}], formatter: '.formatAmountLine'}" level="H4" />
+                                        <Text text="{path: 'cart>/promoCode', formatter: '.formatPromoText'}" />
+                                    </VBox>
+                                </Toolbar>
+                            </content>
+                        </Panel>
+
+                        <Panel headerText="Customer Details" class="contentPanel">
+                            <content>
+                                <VBox class="formArea">
+                                    <Label text="Customer Name" />
+                                    <Input value="{booking>/customerName}" placeholder="Enter customer name" />
+
+                                    <Label text="Mobile Number" />
+                                    <Input value="{booking>/mobile}" type="Tel" placeholder="Enter mobile number" />
+
+                                    <Label text="Delivery Address" />
+                                    <TextArea value="{booking>/address}" rows="4" placeholder="Enter full address" />
+
+                                    <Label text="Preferred Delivery Date" />
+                                    <DatePicker value="{booking>/deliveryDate}" displayFormat="dd/MM/yyyy" valueFormat="yyyy-MM-dd" />
+
+                                    <Label text="Payment Method" />
+                                    <Select selectedKey="{booking>/paymentMethod}">
+                                        <items>
+                                            <core:Item key="Cash on Delivery" text="Cash on Delivery" />
+                                            <core:Item key="UPI" text="UPI" />
+                                            <core:Item key="Card" text="Card" />
+                                        </items>
+                                    </Select>
+
+                                    <Label text="Special Notes" />
+                                    <TextArea value="{booking>/notes}" rows="3" placeholder="Optional notes" />
+
+                                    <ObjectStatus text="{path: 'booking>/deliveryDate', formatter: '.formatDeliveryText'}" state="Information" />
+
+                                    <Button
+                                        text="Place Booking"
+                                        type="Accept"
+                                        press=".onPlaceBooking"
+                                        class="placeOrderButton"
+                                    />
+                                </VBox>
+                            </content>
+                        </Panel>
+                    </layout:Grid>
+                </VBox>
+            </content>
+        </Page>
+    </App>
+</mvc:View>
